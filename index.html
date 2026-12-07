@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran Jalan Sehat</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 1.45rem;
+      color: var(--primary-dark);
+    }
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .hidden { display: none; }
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 9px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .stepper input { text-align: center; font-weight: 600; }
+    .preview-box {
+      background: #f0fdfa;
+      border: 1px dashed #5eead4;
+      color: var(--primary-dark);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+      font-size: 0.9rem;
+      padding: 10px;
+    }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 10px;
+    }
+    .alert {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toolbar input { flex: 1; padding: 9px 12px; font-size: 0.92rem; }
+    .toolbar button { width: auto; padding: 9px 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+    td.col-no {
+      width: 48px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    td.col-peserta { font-weight: 500; }
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    footer {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+      animation: blink 1.4s infinite ease-in-out;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+      font-size: 0.9rem;
+    }
+    .modal-card h2 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+    .modal-card h3 {
+      font-size: 0.95rem;
+      margin: 12px 0 6px;
+    }
+    .modal-card ul {
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+    .modal-card li { margin-bottom: 4px; }
+    .license-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Jalan Sehat Warga</h1>
+      <p>Pendaftaran &amp; Daftar Peserta</p>
+    </header>
+
+    <div class="tabs">
+      <button id="tabDaftar" class="tab-btn active" onclick="bukaTab('daftar')">Daftar</button>
+      <button id="tabPeserta" class="tab-btn" onclick="bukaTab('peserta')">Lihat Peserta</button>
+    </div>
+
+    <!-- PANEL DAFTAR -->
+    <section id="panelDaftar" class="card">
+      <form id="formDaftar">
+        <div class="form-group">
+          <label for="nama">Nama Panggilan</label>
+          <input type="text" id="nama" placeholder="Contoh: Fatur" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="blok">Blok / Nomor Rumah</label>
+          <input type="text" id="blok" placeholder="Contoh: DD12a" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="jumlah">Jumlah Peserta (Orang)</label>
+          <div class="stepper">
+            <button type="button" onclick="ubahJumlah(-1)">−</button>
+            <input type="number" id="jumlah" value="1" min="1" max="20" required>
+            <button type="button" onclick="ubahJumlah(1)">+</button>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          Tampilan di daftar: <strong id="previewText">Nama Blok(1)</strong>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn btn-primary">Daftar Sekarang</button>
+      </form>
+
+      <div id="statusBox"></div>
+    </section>
+
+    <!-- PANEL LIHAT PESERTA -->
+    <section id="panelPeserta" class="card hidden">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statPendaftar">0</div>
+          <div class="stat-label">Pendaftar / Rumah</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statOrang">0</div>
+          <div class="stat-label">Total Peserta</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="cariInput" placeholder="Cari nama atau blok..." oninput="renderTabel()">
+        <button class="btn btn-outline" onclick="muatPeserta()">Muat Ulang</button>
+      </div>
+
+      <div id="listContainer">
+        <div class="empty-state">Memuat data peserta...</div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-outline" onclick="salinDaftar()">Salin Teks</button>
+        <button class="btn btn-wa" onclick="bagikanWA()">Kirim ke WA</button>
+      </div>
+    </section>
+
+    <footer>
+      <span class="dev-badge">
+        <span class="dot-live"></span>
+        developer : fatur62
+      </span>
+      <button type="button" class="link-btn" onclick="toggleBacaSaya(true)">Baca Saya</button>
+    </footer>
+  </div>
+
+  <!-- MODAL BACA SAYA -->
+  <div id="modalBacaSaya" class="modal-backdrop hidden" onclick="if(event.target === this) toggleBacaSaya(false)">
+    <div class="modal-card">
+      <h2>Panduan &amp; Informasi Aplikasi</h2>
+      <h3>Cara Menggunakan</h3>
+      <ul>
+        <li>Pilih tab <strong>Daftar</strong>, isi Nama Panggilan, Blok/Nomor Rumah, dan Jumlah Peserta yang ikut.</li>
+        <li>Tekan <strong>Daftar Sekarang</strong> hingga muncul nomor urut pendaftaran.</li>
+        <li>Buka tab <strong>Lihat Peserta</strong> kapan saja untuk memantau daftar peserta terbaru atau membagikan rekap ke grup WhatsApp.</li>
+      </ul>
+      <h3>Lisensi (MIT License)</h3>
+      <div class="license-text">
+        Copyright (c) 2026 fatur62. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the standard MIT License terms.
+      </div>
+      <button type="button" class="btn btn-primary" onclick="toggleBacaSaya(false)">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3z5KQXeel5Zwp_vm829tLYELAN5p5oKxie3NylSvlJbV6W1taTnhDvQ-G0m9agFJFbw/exec';
+    let daftarPeserta = [];
+    let totalOrang = 0;
+
+    const inputNama = document.getElementById('nama');
+    const inputBlok = document.getElementById('blok');
+    const inputJumlah = document.getElementById('jumlah');
+    const previewText = document.getElementById('previewText');
+
+    function updatePreview() {
+      const n = inputNama.value.trim() || 'Nama';
+      const b = inputBlok.value.trim() || 'Blok';
+      const j = parseInt(inputJumlah.value, 10) || 1;
+      previewText.textContent = `${n} ${b}(${j})`;
+    }
+
+    inputNama.addEventListener('input', updatePreview);
+    inputBlok.addEventListener('input', updatePreview);
+    inputJumlah.addEventListener('input', updatePreview);
+
+    function ubahJumlah(delta) {
+      const baru = Math.max(1, (parseInt(inputJumlah.value, 10) || 1) + delta);
+      inputJumlah.value = baru;
+      updatePreview();
+    }
+
+    function bukaTab(tab) {
+      const isDaftar = tab === 'daftar';
+      document.getElementById('tabDaftar').classList.toggle('active', isDaftar);
+      document.getElementById('tabPeserta').classList.toggle('active', !isDaftar);
+      document.getElementById('panelDaftar').classList.toggle('hidden', !isDaftar);
+      document.getElementById('panelPeserta').classList.toggle('hidden', isDaftar);
+      if (!isDaftar) muatPeserta();
+    }
+
+    function toggleBacaSaya(tampil) {
+      document.getElementById('modalBacaSaya').classList.toggle('hidden', !tampil);
+    }
+
+    document.getElementById('formDaftar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      const statusBox = document.getElementById('statusBox');
+
+      const payload = {
+        nama: inputNama.value.trim(),
+        blok: inputBlok.value.trim(),
+        jumlah: parseInt(inputJumlah.value, 10) || 1
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      statusBox.innerHTML = '';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await res.json();
+
+        if (hasil.status === 'ok') {
+          statusBox.innerHTML = `
+            <div class="alert alert-success">
+              <strong>Berhasil terdaftar!</strong><br>
+              Nomor urut <strong>#${hasil.no}</strong>: ${escapeHtml(hasil.tampilan)}
+            </div>
+          `;
+          e.target.reset();
+          inputJumlah.value = 1;
+          updatePreview();
+        } else {
+          throw new Error(hasil.message || 'Gagal menyimpan data.');
+        }
+      } catch (err) {
+        statusBox.innerHTML = `
+          <div class="alert alert-error">
+            Gagal mendaftar. Pastikan koneksi internet lancar lalu coba lagi.
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar Sekarang';
+      }
+    });
+
+    async function muatPeserta() {
+      const container = document.getElementById('listContainer');
+      container.innerHTML = '<div class="empty-state">Memuat data peserta...</div>';
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const hasil = await res.json();
+        daftarPeserta = hasil.data || [];
+        totalOrang = hasil.totalOrang || 0;
+
+        document.getElementById('statPendaftar').textContent = daftarPeserta.length;
+        document.getElementById('statOrang').textContent = totalOrang;
+        renderTabel();
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state">Gagal memuat data. Tekan Muat Ulang.</div>';
+      }
+    }
+
+    function renderTabel() {
+      const container = document.getElementById('listContainer');
+      const kataKunci = document.getElementById('cariInput').value.trim().toLowerCase();
+
+      const tersaring = daftarPeserta.filter(item =>
+        item.tampilan.toLowerCase().includes(kataKunci)
+      );
+
+      if (tersaring.length === 0) {
+        container.innerHTML = '<div class="empty-state">Belum ada peserta yang sesuai.</div>';
+        return;
+      }
+
+      const baris = tersaring.map(item => `
+        <tr>
+          <td class="col-no">${item.no}</td>
+          <td class="col-peserta">${escapeHtml(item.tampilan)}</td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama &amp; Blok (Jumlah)</th>
+            </tr>
+          </thead>
+          <tbody>${baris}</tbody>
+        </table>
+      `;
+    }
+
+    function buatTeksRekap() {
+      if (daftarPeserta.length === 0) return 'Belum ada peserta terdaftar.';
+      const daftar = daftarPeserta.map(p => `${p.no}. ${p.tampilan}`).join('\n');
+      return `*Daftar Peserta Jalan Sehat*\nTotal: ${totalOrang} orang (${daftarPeserta.length} rumah)\n\n${daftar}`;
+    }
+
+    function salinDaftar() {
+      const teks = buatTeksRekap();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks)
+          .then(() => alert('Daftar peserta berhasil disalin!'))
+          .catch(() => fallbackSalin(teks));
+      } else {
+        fallbackSalin(teks);
+      }
+    }
+
+    function fallbackSalin(teks) {
+      const ta = document.createElement('textarea');
+      ta.value = teks;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('Daftar peserta berhasil disalin!');
+    }
+
+    function bagikanWA() {
+      const teks = encodeURIComponent(buatTeksRekap());
+      window.open(`https://wa.me/?text=${teks}`, '_blank');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
