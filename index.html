@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pendaftaran Jalan Sehat</title>
+  <title>Jalan Sehat Warga RW63</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -31,12 +31,26 @@
       margin-bottom: 16px;
     }
     header h1 {
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       color: var(--primary-dark);
+      line-height: 1.25;
     }
-    header p {
-      font-size: 0.9rem;
-      color: var(--muted);
+    .info-bulan {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 4px;
+    }
+    .badge-petugas {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
     }
     .tabs {
       display: grid;
@@ -301,8 +315,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>Jalan Sehat Warga</h1>
-      <p>Pendaftaran &amp; Daftar Peserta</p>
+      <h1>Jalan Sehat Warga RW63</h1>
+      <div class="info-bulan" id="infoBulan">Desember 2026</div>
+      <div class="badge-petugas" id="infoPetugas">Petugas: blok DD</div>
     </header>
 
     <div class="tabs">
@@ -399,8 +414,36 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3z5KQXeel5Zwp_vm829tLYELAN5p5oKxie3NylSvlJbV6W1taTnhDvQ-G0m9agFJFbw/exec';
+
+    const NAMA_BULAN = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    // Patokan: Desember 2026 = DD, Januari 2027 = EE, dst.
+    const URUTAN_PETUGAS = ['DD', 'EE', 'FF', 'GG', 'AA', 'BB', 'CC'];
+
     let daftarPeserta = [];
     let totalOrang = 0;
+    let teksPeriode = '';
+    let teksPetugas = '';
+
+    function updateInfoPeriode() {
+      const sekarang = new Date();
+      const tahun = sekarang.getFullYear();
+      const bulan = sekarang.getMonth(); // 0 = Jan, 11 = Des
+
+      const selisihBulan = (tahun - 2026) * 12 + (bulan - 11);
+      const indeksPetugas = ((selisihBulan % URUTAN_PETUGAS.length) + URUTAN_PETUGAS.length) % URUTAN_PETUGAS.length;
+      const blokPetugas = URUTAN_PETUGAS[indeksPetugas];
+
+      teksPeriode = `${NAMA_BULAN[bulan]} ${tahun}`;
+      teksPetugas = `Petugas: blok ${blokPetugas}`;
+
+      document.getElementById('infoBulan').textContent = teksPeriode;
+      document.getElementById('infoPetugas').textContent = teksPetugas;
+    }
+
+    updateInfoPeriode();
 
     const inputNama = document.getElementById('nama');
     const inputBlok = document.getElementById('blok');
@@ -539,7 +582,7 @@
     function buatTeksRekap() {
       if (daftarPeserta.length === 0) return 'Belum ada peserta terdaftar.';
       const daftar = daftarPeserta.map(p => `${p.no}. ${p.tampilan}`).join('\n');
-      return `*Daftar Peserta Jalan Sehat*\nTotal: ${totalOrang} orang (${daftarPeserta.length} rumah)\n\n${daftar}`;
+      return `*Daftar Peserta Jalan Sehat Warga RW63*\n${teksPeriode} | ${teksPetugas}\nTotal: ${totalOrang} orang (${daftarPeserta.length} rumah)\n\n${daftar}`;
     }
 
     function salinDaftar() {
