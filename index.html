@@ -151,7 +151,7 @@
       background: linear-gradient(170deg, #093526 0%, #052218 100%);
       border: 1px solid var(--gold-border);
       border-radius: 18px;
-      padding: 22px 20px;
+      padding: 22px 18px;
       box-shadow:
         0 14px 36px rgba(0, 0, 0, 0.5),
         inset 0 1px 0 rgba(254, 240, 138, 0.16);
@@ -273,9 +273,21 @@
       box-shadow: 0 8px 24px rgba(230, 190, 83, 0.48);
     }
 
-    .btn-primary:disabled {
+    .btn-primary:disabled,
+    .btn-danger:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #ffffff;
+      border: 1px solid rgba(252, 165, 165, 0.6);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.32);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(1.07);
     }
 
     .btn-wa {
@@ -301,24 +313,48 @@
       background: rgba(230, 190, 83, 0.14);
     }
 
+    /* TOMBOL AKSI TABEL (EDIT & HAPUS) */
+    .aksi-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .btn-edit-row,
+    .btn-del-row {
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+      white-space: nowrap;
+    }
+
     .btn-edit-row {
       background: rgba(230, 190, 83, 0.15);
       border: 1px solid var(--gold-border-strong);
       color: var(--gold-light);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.18s, transform 0.12s;
     }
 
     .btn-edit-row:hover {
       background: rgba(230, 190, 83, 0.28);
     }
 
-    .btn-edit-row:active {
+    .btn-del-row {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .btn-del-row:hover {
+      background: rgba(220, 38, 38, 0.34);
+    }
+
+    .btn-edit-row:active,
+    .btn-del-row:active {
       transform: scale(0.95);
     }
 
@@ -412,11 +448,11 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     th, td {
-      padding: 11px 9px;
+      padding: 10px 8px;
       border-bottom: 1px solid rgba(230, 190, 83, 0.16);
       text-align: left;
       vertical-align: middle;
@@ -431,10 +467,10 @@
     }
 
     th {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       color: var(--gold-light);
       background: rgba(230, 190, 83, 0.13);
       border-bottom: 1px solid var(--gold-border);
@@ -442,12 +478,12 @@
 
     th.col-aksi-head,
     td.col-aksi {
-      width: 68px;
+      width: 106px;
       text-align: right;
     }
 
     td.col-no {
-      width: 42px;
+      width: 36px;
       font-weight: 800;
       color: var(--gold-mid);
     }
@@ -455,7 +491,7 @@
     td.col-peserta {
       font-weight: 600;
       color: var(--text-white);
-      letter-spacing: 0.2px;
+      letter-spacing: 0.15px;
       word-break: break-word;
     }
 
@@ -558,9 +594,22 @@
     }
 
     .modal-subtitle {
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       color: var(--text-soft);
       margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .delete-highlight {
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: center;
     }
 
     .modal-card h3 {
@@ -722,6 +771,20 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI HAPUS -->
+  <div id="modalHapus" class="modal-backdrop hidden" onclick="if(event.target === this) tutupModalHapus()">
+    <div class="modal-card">
+      <h2>Hapus Data Peserta</h2>
+      <p class="modal-subtitle">Yakin ingin menghapus peserta berikut dari daftar?</p>
+      <div class="delete-highlight" id="hapusTargetText">#1 - Nama Blok(1)</div>
+      <div id="hapusStatusBox"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="tutupModalHapus()">Batal</button>
+        <button type="button" id="btnKonfirmasiHapus" class="btn btn-danger" onclick="prosesHapus()">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL BACA SAYA -->
   <div id="modalBacaSaya" class="modal-backdrop hidden" onclick="if(event.target === this) toggleBacaSaya(false)">
     <div class="modal-card">
@@ -730,7 +793,7 @@
       <ul>
         <li>Pilih tab <strong>Daftar</strong>, isi Nama Panggilan, Blok/Nomor Rumah, dan Jumlah Peserta yang ikut.</li>
         <li>Tekan <strong>Daftar Sekarang</strong> hingga muncul nomor urut pendaftaran.</li>
-        <li>Buka tab <strong>Lihat Peserta</strong> untuk melihat daftar terbaru. Jika ada salah ketik nama, blok, atau jumlah peserta, tekan tombol <strong>Edit</strong> di sebelah kanan nama Anda.</li>
+        <li>Buka tab <strong>Lihat Peserta</strong> untuk melihat daftar terbaru. Jika ada salah input atau pendaftaran ganda, gunakan tombol <strong>Edit</strong> atau <strong>Hapus</strong> di sisi kanan nama Anda.</li>
       </ul>
       <h3>Lisensi (MIT License)</h3>
       <div class="license-text">
@@ -742,6 +805,7 @@
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby3z5KQXeel5Zwp_vm829tLYELAN5p5oKxie3NylSvlJbV6W1taTnhDvQ-G0m9agFJFbw/exec';
+    const APP_LINK = 'https://pcgprw63.github.io/jalan-sehat-rw63/';
 
     const NAMA_BULAN = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -755,6 +819,7 @@
     let teksPeriode = '';
     let teksPetugas = '';
     let pesertaSedangDiedit = null;
+    let pesertaSedangDihapus = null;
 
     function updateInfoPeriode() {
       const sekarang = new Date();
@@ -896,7 +961,10 @@
           <td class="col-no">${item.no}</td>
           <td class="col-peserta">${escapeHtml(item.tampilan)}</td>
           <td class="col-aksi">
-            <button type="button" class="btn-edit-row" onclick="bukaModalEdit(${item.no})">Edit</button>
+            <div class="aksi-group">
+              <button type="button" class="btn-edit-row" onclick="bukaModalEdit(${item.no})">Edit</button>
+              <button type="button" class="btn-del-row" onclick="bukaModalHapus(${item.no})">Hapus</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -907,8 +975,8 @@
             <thead>
               <tr>
                 <th>No</th>
-                <th>Nama &amp; Blok (Jumlah)</th>
-                <th class="col-aksi-head">Edit</th>
+                <th>Nama &amp; Blok (Jml)</th>
+                <th class="col-aksi-head">Aksi</th>
               </tr>
             </thead>
             <tbody>${baris}</tbody>
@@ -1008,6 +1076,67 @@
       }
     });
 
+    // --- MODAL HAPUS ---
+    function bukaModalHapus(noUrut) {
+      const item = daftarPeserta.find(p => p.no === noUrut);
+      if (!item) return;
+
+      pesertaSedangDihapus = item;
+      document.getElementById('hapusTargetText').textContent = `#${item.no} — ${item.tampilan}`;
+      document.getElementById('hapusStatusBox').innerHTML = '';
+      document.getElementById('modalHapus').classList.remove('hidden');
+    }
+
+    function tutupModalHapus() {
+      document.getElementById('modalHapus').classList.add('hidden');
+      pesertaSedangDihapus = null;
+    }
+
+    async function prosesHapus() {
+      if (!pesertaSedangDihapus) return;
+
+      const btn = document.getElementById('btnKonfirmasiHapus');
+      const statusBox = document.getElementById('hapusStatusBox');
+      const namaTerhapus = pesertaSedangDihapus.tampilan;
+
+      const payload = {
+        action: 'delete',
+        row: pesertaSedangDihapus.row,
+        oldNama: pesertaSedangDihapus.nama,
+        oldBlok: pesertaSedangDihapus.blok
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menghapus...';
+      statusBox.innerHTML = '';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await res.json();
+
+        if (hasil.status === 'ok') {
+          tutupModalHapus();
+          tampilkanNotifDaftar(`Peserta <strong>${escapeHtml(namaTerhapus)}</strong> telah dihapus dari daftar.`);
+          await muatPeserta();
+        } else {
+          throw new Error(hasil.message || 'Gagal menghapus data.');
+        }
+      } catch (err) {
+        statusBox.innerHTML = `
+          <div class="alert alert-error alert-top">
+            ${escapeHtml(err.message || 'Gagal menghapus data. Coba lagi.')}
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Hapus';
+      }
+    }
+
     let notifTimer = null;
     function tampilkanNotifDaftar(htmlPesan) {
       const box = document.getElementById('listAlert');
@@ -1020,9 +1149,12 @@
 
     // --- SALIN & WA ---
     function buatTeksRekap() {
-      if (daftarPeserta.length === 0) return 'Belum ada peserta terdaftar.';
+      const ajakan = `Lanjut daftar? Silakan klik link\n👇\n${APP_LINK}`;
+      if (daftarPeserta.length === 0) {
+        return `*Daftar Peserta Jalan Sehat Warga RW63*\n${teksPeriode} | ${teksPetugas}\nBelum ada peserta terdaftar.\n\n${ajakan}`;
+      }
       const daftar = daftarPeserta.map(p => `${p.no}. ${p.tampilan}`).join('\n');
-      return `*Daftar Peserta Jalan Sehat Warga RW63*\n${teksPeriode} | ${teksPetugas}\nTotal: ${totalOrang} orang (${daftarPeserta.length} rumah)\n\n${daftar}`;
+      return `*Daftar Peserta Jalan Sehat Warga RW63*\n${teksPeriode} | ${teksPetugas}\nTotal: ${totalOrang} orang (${daftarPeserta.length} rumah)\n\n${daftar}\n\n${ajakan}`;
     }
 
     function salinDaftar() {
