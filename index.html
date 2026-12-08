@@ -21,7 +21,6 @@
       --text-white: #ffffff;
       --text-soft: #d7e7df;
       --text-muted: #9ebcb0;
-      --emerald-accent: #10b981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -302,6 +301,27 @@
       background: rgba(230, 190, 83, 0.14);
     }
 
+    .btn-edit-row {
+      background: rgba(230, 190, 83, 0.15);
+      border: 1px solid var(--gold-border-strong);
+      color: var(--gold-light);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .btn-edit-row:hover {
+      background: rgba(230, 190, 83, 0.28);
+    }
+
+    .btn-edit-row:active {
+      transform: scale(0.95);
+    }
+
     /* ALERT */
     .alert {
       padding: 13px 14px;
@@ -309,6 +329,11 @@
       font-size: 0.94rem;
       margin-top: 16px;
       line-height: 1.5;
+    }
+
+    .alert-top {
+      margin-top: 0;
+      margin-bottom: 14px;
     }
 
     .alert-success {
@@ -387,13 +412,14 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
 
     th, td {
-      padding: 12px 11px;
+      padding: 11px 9px;
       border-bottom: 1px solid rgba(230, 190, 83, 0.16);
       text-align: left;
+      vertical-align: middle;
     }
 
     tr:last-child td {
@@ -405,17 +431,23 @@
     }
 
     th {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: var(--gold-light);
       background: rgba(230, 190, 83, 0.13);
       border-bottom: 1px solid var(--gold-border);
     }
 
+    th.col-aksi-head,
+    td.col-aksi {
+      width: 68px;
+      text-align: right;
+    }
+
     td.col-no {
-      width: 52px;
+      width: 42px;
       font-weight: 800;
       color: var(--gold-mid);
     }
@@ -424,6 +456,7 @@
       font-weight: 600;
       color: var(--text-white);
       letter-spacing: 0.2px;
+      word-break: break-word;
     }
 
     .actions-row {
@@ -488,11 +521,11 @@
       text-underline-offset: 3px;
     }
 
-    /* MODAL BACA SAYA */
+    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(1, 12, 8, 0.78);
+      background: rgba(1, 12, 8, 0.8);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -510,7 +543,7 @@
       max-width: 440px;
       width: 100%;
       padding: 22px 20px;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
       font-size: 0.93rem;
       color: var(--text-white);
@@ -521,7 +554,13 @@
       font-family: 'Cinzel', Georgia, serif;
       font-size: 1.15rem;
       color: var(--gold-light);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      margin-bottom: 16px;
     }
 
     .modal-card h3 {
@@ -538,6 +577,13 @@
 
     .modal-card li { margin-bottom: 6px; }
     .modal-card strong { color: var(--text-white); }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
 
     .license-text {
       font-size: 0.8rem;
@@ -599,6 +645,8 @@
 
     <!-- PANEL LIHAT PESERTA -->
     <section id="panelPeserta" class="card hidden">
+      <div id="listAlert"></div>
+
       <div class="stats">
         <div class="stat-box">
           <div class="stat-num" id="statPendaftar">0</div>
@@ -634,6 +682,46 @@
     </footer>
   </div>
 
+  <!-- MODAL EDIT PESERTA -->
+  <div id="modalEdit" class="modal-backdrop hidden" onclick="if(event.target === this) tutupModalEdit()">
+    <div class="modal-card">
+      <h2>Edit Data Peserta</h2>
+      <p class="modal-subtitle" id="editSubtitle">Nomor urut #1</p>
+
+      <form id="formEdit">
+        <div class="form-group">
+          <label for="editNama">Nama Panggilan</label>
+          <input type="text" id="editNama" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="editBlok">Blok / Nomor Rumah</label>
+          <input type="text" id="editBlok" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="editJumlah">Jumlah Peserta (Orang)</label>
+          <div class="stepper">
+            <button type="button" onclick="ubahEditJumlah(-1)">−</button>
+            <input type="number" id="editJumlah" value="1" min="1" max="20" required>
+            <button type="button" onclick="ubahEditJumlah(1)">+</button>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          Hasil perubahan: <strong id="editPreviewText">-</strong>
+        </div>
+
+        <div id="editStatusBox"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="tutupModalEdit()">Batal</button>
+          <button type="submit" id="btnSimpanEdit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL BACA SAYA -->
   <div id="modalBacaSaya" class="modal-backdrop hidden" onclick="if(event.target === this) toggleBacaSaya(false)">
     <div class="modal-card">
@@ -642,7 +730,7 @@
       <ul>
         <li>Pilih tab <strong>Daftar</strong>, isi Nama Panggilan, Blok/Nomor Rumah, dan Jumlah Peserta yang ikut.</li>
         <li>Tekan <strong>Daftar Sekarang</strong> hingga muncul nomor urut pendaftaran.</li>
-        <li>Buka tab <strong>Lihat Peserta</strong> kapan saja untuk memantau daftar peserta terbaru atau membagikan rekap ke grup WhatsApp.</li>
+        <li>Buka tab <strong>Lihat Peserta</strong> untuk melihat daftar terbaru. Jika ada salah ketik nama, blok, atau jumlah peserta, tekan tombol <strong>Edit</strong> di sebelah kanan nama Anda.</li>
       </ul>
       <h3>Lisensi (MIT License)</h3>
       <div class="license-text">
@@ -666,6 +754,7 @@
     let totalOrang = 0;
     let teksPeriode = '';
     let teksPetugas = '';
+    let pesertaSedangDiedit = null;
 
     function updateInfoPeriode() {
       const sekarang = new Date();
@@ -685,6 +774,7 @@
 
     updateInfoPeriode();
 
+    // --- FORM DAFTAR ---
     const inputNama = document.getElementById('nama');
     const inputBlok = document.getElementById('blok');
     const inputJumlah = document.getElementById('jumlah');
@@ -726,6 +816,7 @@
       const statusBox = document.getElementById('statusBox');
 
       const payload = {
+        action: 'create',
         nama: inputNama.value.trim(),
         blok: inputBlok.value.trim(),
         jumlah: parseInt(inputJumlah.value, 10) || 1
@@ -768,6 +859,7 @@
       }
     });
 
+    // --- DAFTAR PESERTA ---
     async function muatPeserta() {
       const container = document.getElementById('listContainer');
       container.innerHTML = '<div class="empty-state">Memuat data peserta...</div>';
@@ -803,6 +895,9 @@
         <tr>
           <td class="col-no">${item.no}</td>
           <td class="col-peserta">${escapeHtml(item.tampilan)}</td>
+          <td class="col-aksi">
+            <button type="button" class="btn-edit-row" onclick="bukaModalEdit(${item.no})">Edit</button>
+          </td>
         </tr>
       `).join('');
 
@@ -813,6 +908,7 @@
               <tr>
                 <th>No</th>
                 <th>Nama &amp; Blok (Jumlah)</th>
+                <th class="col-aksi-head">Edit</th>
               </tr>
             </thead>
             <tbody>${baris}</tbody>
@@ -821,6 +917,108 @@
       `;
     }
 
+    // --- MODAL EDIT ---
+    const editNama = document.getElementById('editNama');
+    const editBlok = document.getElementById('editBlok');
+    const editJumlah = document.getElementById('editJumlah');
+    const editPreviewText = document.getElementById('editPreviewText');
+
+    function updateEditPreview() {
+      const n = editNama.value.trim() || 'Nama';
+      const b = editBlok.value.trim() || 'Blok';
+      const j = parseInt(editJumlah.value, 10) || 1;
+      editPreviewText.textContent = `${n} ${b}(${j})`;
+    }
+
+    editNama.addEventListener('input', updateEditPreview);
+    editBlok.addEventListener('input', updateEditPreview);
+    editJumlah.addEventListener('input', updateEditPreview);
+
+    function ubahEditJumlah(delta) {
+      const baru = Math.max(1, (parseInt(editJumlah.value, 10) || 1) + delta);
+      editJumlah.value = baru;
+      updateEditPreview();
+    }
+
+    function bukaModalEdit(noUrut) {
+      const item = daftarPeserta.find(p => p.no === noUrut);
+      if (!item) return;
+
+      pesertaSedangDiedit = item;
+      document.getElementById('editSubtitle').textContent = `Nomor urut #${item.no} (${item.tampilan})`;
+      editNama.value = item.nama;
+      editBlok.value = item.blok;
+      editJumlah.value = item.jumlah;
+      document.getElementById('editStatusBox').innerHTML = '';
+      updateEditPreview();
+
+      document.getElementById('modalEdit').classList.remove('hidden');
+    }
+
+    function tutupModalEdit() {
+      document.getElementById('modalEdit').classList.add('hidden');
+      pesertaSedangDiedit = null;
+    }
+
+    document.getElementById('formEdit').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!pesertaSedangDiedit) return;
+
+      const btn = document.getElementById('btnSimpanEdit');
+      const editStatusBox = document.getElementById('editStatusBox');
+
+      const payload = {
+        action: 'edit',
+        row: pesertaSedangDiedit.row,
+        oldNama: pesertaSedangDiedit.nama,
+        oldBlok: pesertaSedangDiedit.blok,
+        nama: editNama.value.trim(),
+        blok: editBlok.value.trim(),
+        jumlah: parseInt(editJumlah.value, 10) || 1
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      editStatusBox.innerHTML = '';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await res.json();
+
+        if (hasil.status === 'ok') {
+          tutupModalEdit();
+          tampilkanNotifDaftar(`Data berhasil diperbarui menjadi <strong>${escapeHtml(hasil.tampilan)}</strong>.`);
+          await muatPeserta();
+        } else {
+          throw new Error(hasil.message || 'Gagal memperbarui data.');
+        }
+      } catch (err) {
+        editStatusBox.innerHTML = `
+          <div class="alert alert-error alert-top">
+            ${escapeHtml(err.message || 'Gagal memperbarui data. Coba lagi.')}
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan';
+      }
+    });
+
+    let notifTimer = null;
+    function tampilkanNotifDaftar(htmlPesan) {
+      const box = document.getElementById('listAlert');
+      box.innerHTML = `<div class="alert alert-success alert-top">${htmlPesan}</div>`;
+      if (notifTimer) clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => {
+        box.innerHTML = '';
+      }, 4500);
+    }
+
+    // --- SALIN & WA ---
     function buatTeksRekap() {
       if (daftarPeserta.length === 0) return 'Belum ada peserta terdaftar.';
       const daftar = daftarPeserta.map(p => `${p.no}. ${p.tampilan}`).join('\n');
